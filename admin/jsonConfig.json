@@ -1,0 +1,31 @@
+{
+    "type": "panel",
+    "i18n": false,
+    "items": {
+        "apiKey": {
+            "type": "password",
+            "label": "Desearch API key",
+            "newLine": true,
+            "xs": 12,
+            "md": 8
+        },
+        "query": {
+            "type": "text",
+            "label": "Public documentation query",
+            "help": "Use a public search phrase without device IDs, addresses, logs or other private information.",
+            "placeholder": "Zigbee2MQTT coordinator troubleshooting",
+            "newLine": true,
+            "xs": 12,
+            "md": 8
+        },
+        "domain": {
+            "type": "text",
+            "label": "Documentation domain (optional)",
+            "help": "Enter one domain without a scheme, port or path.",
+            "placeholder": "zigbee2mqtt.io",
+            "newLine": true,
+            "xs": 12,
+            "md": 8
+        }
+    }
+}

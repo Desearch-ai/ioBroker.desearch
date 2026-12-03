@@ -1,0 +1,165 @@
+{
+    "common": {
+        "name": "desearch",
+        "version": "0.1.0",
+        "news": {
+            "0.1.0": {
+                "en": "Add on-demand documentation search."
+            }
+        },
+        "titleLang": {
+            "en": "Desearch",
+            "de": "Desearch",
+            "ru": "Desearch",
+            "pt": "Desearch",
+            "nl": "Desearch",
+            "fr": "Desearch",
+            "it": "Desearch",
+            "es": "Desearch",
+            "pl": "Desearch",
+            "uk": "Desearch",
+            "zh-cn": "Desearch"
+        },
+        "desc": {
+            "en": "Search public smart home troubleshooting documentation",
+            "de": "Durchsuchen Sie die öffentliche Dokumentation zur Fehlerbehebung bei Smart Homes",
+            "ru": "Поиск общедоступной документации по устранению неполадок умного дома",
+            "pt": "Pesquise documentação pública de solução de problemas de casa inteligente",
+            "nl": "Zoek in de openbare documentatie voor het oplossen van problemen met smarthomes",
+            "fr": "Rechercher la documentation publique de dépannage de la maison intelligente",
+            "it": "Cerca la documentazione pubblica per la risoluzione dei problemi della casa intelligente",
+            "es": "Buscar documentación pública sobre solución de problemas de hogares inteligentes",
+            "pl": "Przeszukaj publiczną dokumentację dotyczącą rozwiązywania problemów z inteligentnym domem",
+            "uk": "Пошук загальнодоступної документації з усунення несправностей розумного будинку",
+            "zh-cn": "搜索公共智能家居故障排除文档"
+        },
+        "authors": [
+            "Desearch <support@desearch.ai>"
+        ],
+        "keywords": [
+            "desearch",
+            "troubleshooting",
+            "documentation",
+            "search"
+        ],
+        "platform": "Javascript/Node.js",
+        "icon": "desearch.png",
+        "enabled": false,
+        "extIcon": "https://raw.githubusercontent.com/Desearch-ai/ioBroker.desearch/main/admin/desearch.png",
+        "readme": "https://github.com/Desearch-ai/ioBroker.desearch/blob/main/README.md",
+        "loglevel": "info",
+        "tier": 3,
+        "mode": "daemon",
+        "type": "communication",
+        "compact": true,
+        "connectionType": "cloud",
+        "dataSource": "none",
+        "adminUI": {
+            "config": "json"
+        },
+        "dependencies": [
+            {
+                "js-controller": ">=7.2.5"
+            }
+        ],
+        "globalDependencies": [
+            {
+                "admin": ">=8.3.15"
+            }
+        ],
+        "licenseInformation": {
+            "type": "free",
+            "license": "MIT"
+        }
+    },
+    "native": {
+        "apiKey": "",
+        "query": "",
+        "domain": ""
+    },
+    "objects": [],
+    "instanceObjects": [
+        {
+            "_id": "control",
+            "type": "channel",
+            "common": {
+                "name": "Search controls"
+            },
+            "native": {}
+        },
+        {
+            "_id": "control.search",
+            "type": "state",
+            "common": {
+                "name": "Search documentation",
+                "type": "boolean",
+                "role": "button",
+                "read": false,
+                "write": true,
+                "def": false
+            },
+            "native": {}
+        },
+        {
+            "_id": "info",
+            "type": "channel",
+            "common": {
+                "name": "Information"
+            },
+            "native": {}
+        },
+        {
+            "_id": "info.connection",
+            "type": "state",
+            "common": {
+                "name": "Last search succeeded",
+                "type": "boolean",
+                "role": "indicator.connected",
+                "read": true,
+                "write": false,
+                "def": false
+            },
+            "native": {}
+        },
+        {
+            "_id": "info.status",
+            "type": "state",
+            "common": {
+                "name": "Search status",
+                "type": "string",
+                "role": "text",
+                "read": true,
+                "write": false,
+                "def": "idle"
+            },
+            "native": {}
+        },
+        {
+            "_id": "results",
+            "type": "channel",
+            "common": {
+                "name": "Search results"
+            },
+            "native": {}
+        },
+        {
+            "_id": "results.items",
+            "type": "state",
+            "common": {
+                "name": "Result titles and links",
+                "type": "string",
+                "role": "json",
+                "read": true,
+                "write": false,
+                "def": "[]"
+            },
+            "native": {}
+        }
+    ],
+    "encryptedNative": [
+        "apiKey"
+    ],
+    "protectedNative": [
+        "apiKey"
+    ]
+}

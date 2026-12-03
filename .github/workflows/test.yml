@@ -1,0 +1,26 @@
+name: Test adapter
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.22.2
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run check
+      - run: npm test
+      - run: npm run test:integration
+      - run: npm pack --dry-run
+      - run: npm pack
+      - run: npm run test:installed -- ./iobroker.desearch-0.1.0.tgz

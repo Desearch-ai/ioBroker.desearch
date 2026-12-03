@@ -1,0 +1,42 @@
+{
+    "adapterName": "desearch",
+    "title": "Desearch",
+    "description": "Search public smart home troubleshooting documentation",
+    "keywords": [
+        "iobroker",
+        "desearch",
+        "smart-home",
+        "documentation",
+        "search"
+    ],
+    "expert": "yes",
+    "features": [
+        "adapter"
+    ],
+    "adminFeatures": [],
+    "type": "communication",
+    "startMode": "daemon",
+    "connectionType": "cloud",
+    "connectionIndicator": "yes",
+    "language": "JavaScript",
+    "nodeVersion": "22",
+    "adminUi": "json",
+    "tools": [
+        "ESLint",
+        "type checking"
+    ],
+    "releaseScript": "no",
+    "devServer": "no",
+    "indentation": "Space (4)",
+    "quotes": "double",
+    "authorName": "Desearch",
+    "authorGithub": "Desearch-ai",
+    "authorEmail": "support@desearch.ai",
+    "gitCommit": "no",
+    "dependabot": "no",
+    "dataSource": "",
+    "eslintConfig": "official",
+    "gitRemoteProtocol": "HTTPS",
+    "creatorVersion": "3.1.5",
+    "license": "MIT License"
+}
