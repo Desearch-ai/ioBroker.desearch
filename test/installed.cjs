@@ -47,6 +47,7 @@ const requests = [];
 const expected = [];
 const checks = [];
 const fixtureErrors = [];
+const firstCommandStates = ["control.search", "info.status"];
 const sockets = new Set();
 const objectIds = [
   "control",
@@ -66,6 +67,9 @@ let objects;
 let states;
 let fixture;
 let controller;
+let firstCommandEvents;
+let fixtureRequestCount = 0;
+const fixtureTlsErrors = [];
 
 function run(command, args, label) {
   const result = spawnSync(command, args, {
@@ -136,6 +140,66 @@ async function readState(id) {
   return state;
 }
 
+function describeCommandState(id, state) {
+  return {
+    id,
+    val: state?.val ?? null,
+    ack: state?.ack ?? null,
+    ts: state?.ts ?? null,
+  };
+}
+
+async function readCommandStates() {
+  return Promise.all(
+    firstCommandStates.map(async (id) =>
+      describeCommandState(id, await readState(id)),
+    ),
+  );
+}
+
+async function reportFirstCommand(before) {
+  const logDir = path.join(host, "log");
+  const logs = [path.join(host, "controller.log")];
+  if (fs.existsSync(logDir)) {
+    logs.push(
+      ...fs
+        .readdirSync(logDir)
+        .filter((file) => /^iobroker\.[\d-]+\.log$/.test(file))
+        .map((file) => path.join(logDir, file)),
+    );
+  }
+  const controllerLog = logs
+    .map((file) => fs.readFileSync(file, "utf8"))
+    .join("\n");
+  const cliLog = fs.readFileSync(path.join(host, "README-trigger.log"), "utf8");
+  const trace = {
+    before,
+    events: firstCommandEvents,
+    after: await readCommandStates(),
+    fixtureRequests: fixtureRequestCount,
+    verifiedRequests: requests.length,
+    fixtureTlsErrors,
+    cliOutput: cliLog.trim().split("\n").slice(-5),
+    controllerExcerpt: controllerLog
+      .split("\n")
+      .filter((line) => /\bdesearch\.0\b/.test(line))
+      .slice(-12),
+  };
+  firstCommandEvents = undefined;
+  assert.ok(
+    !canaryForms.some((value) =>
+      [controllerLog, cliLog, JSON.stringify(trace)].some((content) =>
+        content.includes(value),
+      ),
+    ),
+    "Synthetic canary found in first-command diagnostics",
+  );
+  writeJson(path.join(output, "first-command.json"), trace);
+  console.log(
+    `First README command (canary scan: zero matches): ${JSON.stringify(trace)}`,
+  );
+}
+
 function trigger(ack = false) {
   return states.setStateAsync("desearch.0.control.search", { val: true, ack });
 }
@@ -179,6 +243,7 @@ function json(response, status, body, headers = {}) {
 }
 
 async function serve(req, res) {
+  fixtureRequestCount++;
   const entry = expected.shift();
   try {
     assert.ok(entry, "Unexpected request");
@@ -262,6 +327,9 @@ async function startFixture() {
   fixture.on("connection", (socket) => {
     sockets.add(socket);
     socket.once("close", () => sockets.delete(socket));
+  });
+  fixture.on("tlsClientError", (error) => {
+    fixtureTlsErrors.push(error.code || "UNKNOWN");
   });
   return listen(fixture);
 }
@@ -385,9 +453,17 @@ async function startHost(fixturePort) {
         connection: config.states,
         logger,
         connected: resolve,
+        change: (id, state) => {
+          if (firstCommandEvents) {
+            firstCommandEvents.push(describeCommandState(id, state));
+          }
+        },
       });
     }),
   ]);
+  await Promise.all(
+    firstCommandStates.map((id) => states.subscribe(`desearch.0.${id}`)),
+  );
   assert.equal(
     (await objects.getObjectAsync("system.adapter.admin.0")).common.version,
     "8.3.15",
@@ -528,15 +604,21 @@ async function exercise() {
       })),
     }),
   );
-  cli(
-    "README-trigger",
-    "state",
-    "set",
-    "desearch.0.control.search",
-    "true",
-    "false",
-  );
-  await waitForStatus("success", Array(10).fill(item), true);
+  const before = await readCommandStates();
+  firstCommandEvents = [];
+  try {
+    cli(
+      "README-trigger",
+      "state",
+      "set",
+      "desearch.0.control.search",
+      "true",
+      "false",
+    );
+    await waitForStatus("success", Array(10).fill(item), true);
+  } finally {
+    await reportFirstCommand(before);
+  }
   await delay(61000);
   await scenario(
     "Second minute-spaced command (empty results)",
