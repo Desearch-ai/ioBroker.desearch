@@ -4,7 +4,17 @@
         "version": "0.1.0",
         "news": {
             "0.1.0": {
-                "en": "Add on-demand documentation search."
+                "en": "Add on-demand documentation search.",
+                "de": "Dokumentationssuche auf Abruf hinzugefügt.",
+                "ru": "Добавлен поиск по документации по запросу.",
+                "pt": "Adicionada pesquisa de documentação sob demanda.",
+                "nl": "Zoeken in documentatie op aanvraag toegevoegd.",
+                "fr": "Ajout de la recherche de documentation à la demande.",
+                "it": "Aggiunta la ricerca nella documentazione su richiesta.",
+                "es": "Se añadió la búsqueda de documentación bajo demanda.",
+                "pl": "Dodano wyszukiwanie dokumentacji na żądanie.",
+                "uk": "Додано пошук у документації за запитом.",
+                "zh-cn": "新增按需文档搜索。"
             }
         },
         "titleLang": {
