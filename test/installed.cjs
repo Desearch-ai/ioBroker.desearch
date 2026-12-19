@@ -61,7 +61,12 @@ const cliPath = path.join(
   host,
   "node_modules/iobroker.js-controller/iobroker.js",
 );
-const env = { ...process.env, IOBROKER_DATA_DIR: data };
+// On Linux, js-controller runs setcap on the Node binary when it first sees a
+// Node version (passwordless sudo on hosted CI makes that succeed). A binary
+// with file capabilities runs in secure-execution mode, where Node ignores
+// NODE_OPTIONS, so the adapter would skip test/redirect-search.cjs and call the
+// real API. Keep the binary unchanged so the fixture redirect always loads.
+const env = { ...process.env, IOBROKER_DATA_DIR: data, IOB_NO_SETCAP: "true" };
 let objects;
 let states;
 let fixture;
@@ -360,6 +365,19 @@ async function startHost(fixturePort) {
       return false;
     }
   }, "Admin");
+  const logDir = path.join(host, "log");
+  const hostLogs = [path.join(host, "controller.log")];
+  if (fs.existsSync(logDir)) {
+    hostLogs.push(
+      ...fs.readdirSync(logDir).map((file) => path.join(logDir, file)),
+    );
+  }
+  assert.ok(
+    !hostLogs.some((file) =>
+      /updated capabilities/i.test(fs.readFileSync(file, "utf8")),
+    ),
+    "Controller changed Node capabilities; NODE_OPTIONS redirect would be ignored",
+  );
 
   const hostRequire = createRequire(path.join(host, "package.json"));
   const { Client: Objects } = hostRequire("@iobroker/db-objects-jsonl");
